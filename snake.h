@@ -23,6 +23,8 @@ public:
     bool isOppositeDirection(Direction newDirection);
     Direction nextDirection;
     bool canChangeDirection;
+    void sendScoreToServer();
+    void showLeaderboard();
 
 private slots:
     void spawnObstacle();

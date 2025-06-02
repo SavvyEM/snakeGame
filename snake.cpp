@@ -4,9 +4,80 @@
 #include <QRandomGenerator>
 #include <QMessageBox>
 #include <QApplication>
+#include <QHostAddress>
+#include <QUdpSocket>
+#include <QTcpSocket>
+#include <QInputDialog>
+#include <QEventLoop>
+#include <QProcess>
+#include <QDir>
+#include <QThread>
+
+QString playerName;
+int score = 0;
+
+void Snake::showLeaderboard() {
+    QTcpSocket socket;
+    socket.connectToHost("127.0.0.1", 23456);
+    if (socket.waitForConnected(3000)) {
+        if (socket.waitForReadyRead(3000)) {
+            QByteArray response = socket.readAll();
+            QMessageBox::information(nullptr, "Таблица рекордов", QString::fromUtf8(response));
+        }
+    } else {
+        QMessageBox::warning(nullptr, "Ошибка", "Не удалось подключиться к серверу.");
+    }
+}
+
+
+void Snake::sendScoreToServer(){
+    if (playerName.isEmpty()) {
+        playerName = QInputDialog::getText(nullptr, "Введите имя", "Имя игрока:");
+        if (playerName.isEmpty()) return;
+    }
+
+    QByteArray data = playerName.toUtf8() + "," + QByteArray::number(score);
+
+    QUdpSocket udpSocket;
+    udpSocket.writeDatagram(data, QHostAddress("127.0.0.1"), 12345);
+
+    QMessageBox* waitBox = new QMessageBox(QMessageBox::Information,
+                                           "Ожидание", "Ожидание результата...", QMessageBox::NoButton);
+    waitBox->setModal(true);
+    waitBox->show();
+
+    QTcpSocket tcpSocket;
+    tcpSocket.connectToHost("127.0.0.1", 23456);
+    if (tcpSocket.waitForConnected(5000)) {
+        if (tcpSocket.waitForReadyRead(5000)) {
+            QByteArray response = tcpSocket.readAll();
+            waitBox->hide();
+
+            QMessageBox::information(nullptr, "Результат", "Ваш результат отправлен!");
+
+            QMessageBox::StandardButton btn = QMessageBox::question(
+                nullptr, "Таблица", "Показать таблицу рекордов?", QMessageBox::Yes | QMessageBox::No);
+
+            if (btn == QMessageBox::Yes) {
+                showLeaderboard();
+            }
+        } else {
+            waitBox->hide();
+            QMessageBox::warning(nullptr, "Ошибка", "Сервер не ответил.");
+        }
+    } else {
+        waitBox->hide();
+        QMessageBox::warning(nullptr, "Ошибка", "Не удалось подключиться к серверу.");
+    }
+}
 
 Snake::Snake(QGraphicsScene *scene) : scene(scene), currentFood(nullptr), gameOver()
 {
+    QString scriptPath = "C:\\Users\\cherk\\Documents\\snake\\Server.py";
+    QProcess *pythonProcess = new QProcess();
+    pythonProcess->start("python", QStringList() << scriptPath);
+    pythonProcess->setProcessChannelMode(QProcess::MergedChannels);
+
     setRect(0, 0, 20, 20);
     setBrush(Qt::green);
     scene->addItem(this);
@@ -78,6 +149,8 @@ void Snake::move()
         if (body.first()->pos() == body[i]->pos()) {
             moveTimer->stop();
 
+            sendScoreToServer();
+
             QMessageBox::StandardButton reply;
             reply = QMessageBox::question(nullptr, "Игра окончена", "Вы проиграли! Начать заново?", QMessageBox::Yes | QMessageBox::No);
 
@@ -95,6 +168,8 @@ void Snake::move()
         if (body.first()->pos() == obs->pos()) {
             moveTimer->stop();
             obstacleTimer->stop();
+
+            sendScoreToServer();
 
             QMessageBox::StandardButton reply;
             reply = QMessageBox::question(nullptr, "Игра окончена", "Вы врезались в препятствие! Начать заново?", QMessageBox::Yes | QMessageBox::No);
