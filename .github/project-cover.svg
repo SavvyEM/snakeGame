@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280">
+<title>Snake — C++ · Qt · Python</title>
+<defs><linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#101827"/><stop offset="1" stop-color="#152c3f"/></linearGradient><linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="294" y2="221"><stop stop-color="#a7ee83"/><stop offset="1" stop-color="#849dff"/></linearGradient></defs>
+<rect width="1200" height="280" rx="22" fill="url(#bg)"/>
+<g font-family="Verdana,Arial,sans-serif"><text x="59" y="77" font-size="24" letter-spacing="5" fill="#a7ee83">SAVVYEM</text><text x="55" y="157" font-size="62" font-weight="700" letter-spacing="-2" fill="#f4f7ff">Snake</text><text x="59" y="218" font-size="26" fill="#c1d1e7">C++ · Qt · Python</text></g>
+<g transform="translate(808 23)" color="#a7ee83" fill="none" stroke="url(#ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M34 197H262 Q300 197 300 159T262 121H70 Q32 121 32 83T70 45H185" stroke-width="24"/><circle cx="276" cy="45" r="13"/><circle cx="179" cy="42" r="4" fill="#112033" stroke="none"/></g></svg>
